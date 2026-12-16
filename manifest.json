@@ -1,0 +1,14 @@
+{
+  "domain": "tvr_thermostat",
+  "name": "TVR Thermostat",
+  "codeowners": [
+    "@dankocrnkovic"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "sensor",
+    "climate"
+  ],
+  "iot_class": "calculated",
+  "version": "1.4.0"
+}

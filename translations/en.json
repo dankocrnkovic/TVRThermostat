@@ -1,0 +1,130 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a TVR thermostat",
+        "description": "A room thermostat that drives one or two radiator valves from a room temperature sensor.",
+        "data": {
+          "name": "Name",
+          "heater": "Radiator valve",
+          "heater_secondary": "Second radiator valve",
+          "target_sensor": "Temperature sensor",
+          "windows_sensor": "Window sensor",
+          "presence_sensor": "Presence sensor",
+          "away_delay": "Away for",
+          "home_delay": "Present for",
+          "heating_demand_sensor": "Heating demand sensor",
+          "boost_device": "Boost device",
+          "min_temp": "Minimum temperature",
+          "max_temp": "Maximum temperature",
+          "target_temp": "Initial target temperature",
+          "cold_tolerance": "Cold tolerance",
+          "hot_tolerance": "Hot tolerance",
+          "target_temp_step": "Target temperature step",
+          "precision": "Precision",
+          "initial_hvac_mode": "Initial mode",
+          "ac_mode": "Cooling mode",
+          "min_cycle_duration": "Minimum cycle duration",
+          "keep_alive": "Keep-alive interval",
+          "away_temp": "Away preset temperature",
+          "comfort_temp": "Comfort preset temperature",
+          "home_temp": "Home preset temperature",
+          "sleep_temp": "Sleep preset temperature",
+          "activity_temp": "Activity preset temperature"
+        },
+        "data_description": {
+          "heater": "The thermostatic radiator valve (climate entity) this thermostat opens and closes.",
+          "heater_secondary": "Optional. A second valve in the same room, driven together with the first.",
+          "target_sensor": "The room temperature the thermostat regulates on.",
+          "windows_sensor": "Optional. While it is open (for 2 minutes or longer) heating is paused.",
+          "presence_sensor": "Optional. On while somebody is present: the family or a room occupancy sensor. When it turns off, the room is held at the away preset temperature (or heating is off without one); when it turns on, the thermostat follows its mode and target again. A change made from the app while away ends the pause; schedules and automations do not.",
+          "away_delay": "Presence must stay off this long before heating pauses.",
+          "home_delay": "Presence must stay on this long before heating resumes.",
+          "heating_demand_sensor": "Tells whether the boiler is running; valves are closed only while it is.",
+          "boost_device": "Optional. An air conditioner that can heat. Adds a boost switch: it heats at the target plus 3 degrees and turns off by itself when the room reaches the target.",
+          "target_temp": "Optional. Leave empty to continue from the last target temperature.",
+          "cold_tolerance": "Heating starts when the room is this much below the target.",
+          "hot_tolerance": "Heating stops when the room is this much above the target. May be negative to stop early.",
+          "precision": "Optional. Leave empty to use the Home Assistant default.",
+          "initial_hvac_mode": "Optional. Leave empty to continue in the last mode after a restart.",
+          "ac_mode": "Turn on only if the device cools instead of heats.",
+          "min_cycle_duration": "Optional. Shortest time between two switches.",
+          "keep_alive": "Optional. Repeat the current command at this interval.",
+          "away_temp": "Optional. A preset is offered only if its temperature is filled in."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This thermostat is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TVR thermostat settings",
+        "data": {
+          "heater": "Radiator valve",
+          "heater_secondary": "Second radiator valve",
+          "target_sensor": "Temperature sensor",
+          "windows_sensor": "Window sensor",
+          "presence_sensor": "Presence sensor",
+          "away_delay": "Away for",
+          "home_delay": "Present for",
+          "heating_demand_sensor": "Heating demand sensor",
+          "boost_device": "Boost device",
+          "min_temp": "Minimum temperature",
+          "max_temp": "Maximum temperature",
+          "target_temp": "Initial target temperature",
+          "cold_tolerance": "Cold tolerance",
+          "hot_tolerance": "Hot tolerance",
+          "target_temp_step": "Target temperature step",
+          "precision": "Precision",
+          "initial_hvac_mode": "Initial mode",
+          "ac_mode": "Cooling mode",
+          "min_cycle_duration": "Minimum cycle duration",
+          "keep_alive": "Keep-alive interval",
+          "away_temp": "Away preset temperature",
+          "comfort_temp": "Comfort preset temperature",
+          "home_temp": "Home preset temperature",
+          "sleep_temp": "Sleep preset temperature",
+          "activity_temp": "Activity preset temperature"
+        },
+        "data_description": {
+          "heater": "The thermostatic radiator valve (climate entity) this thermostat opens and closes.",
+          "heater_secondary": "Optional. A second valve in the same room, driven together with the first.",
+          "target_sensor": "The room temperature the thermostat regulates on.",
+          "windows_sensor": "Optional. While it is open (for 2 minutes or longer) heating is paused.",
+          "presence_sensor": "Optional. On while somebody is present: the family or a room occupancy sensor. When it turns off, the room is held at the away preset temperature (or heating is off without one); when it turns on, the thermostat follows its mode and target again. A change made from the app while away ends the pause; schedules and automations do not.",
+          "away_delay": "Presence must stay off this long before heating pauses.",
+          "home_delay": "Presence must stay on this long before heating resumes.",
+          "heating_demand_sensor": "Tells whether the boiler is running; valves are closed only while it is.",
+          "boost_device": "Optional. An air conditioner that can heat. Adds a boost switch: it heats at the target plus 3 degrees and turns off by itself when the room reaches the target.",
+          "target_temp": "Optional. Leave empty to continue from the last target temperature.",
+          "cold_tolerance": "Heating starts when the room is this much below the target.",
+          "hot_tolerance": "Heating stops when the room is this much above the target. May be negative to stop early.",
+          "precision": "Optional. Leave empty to use the Home Assistant default.",
+          "initial_hvac_mode": "Optional. Leave empty to continue in the last mode after a restart.",
+          "ac_mode": "Turn on only if the device cools instead of heats.",
+          "min_cycle_duration": "Optional. Shortest time between two switches.",
+          "keep_alive": "Optional. Repeat the current command at this interval.",
+          "away_temp": "Optional. A preset is offered only if its temperature is filled in."
+        }
+      }
+    }
+  },
+  "selector": {
+    "initial_hvac_mode": {
+      "options": {
+        "heat": "Heat",
+        "cool": "Cool",
+        "off": "Off"
+      }
+    }
+  },
+  "issues": {
+    "yaml_import": {
+      "title": "TVR Thermostat YAML configuration has been imported",
+      "description": "The `tvr_thermostat` entries under `climate:` in your YAML configuration have been imported and are now managed in the UI. YAML is no longer used. Remove those entries and restart Home Assistant to dismiss this message."
+    }
+  }
+}
