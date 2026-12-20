@@ -13,12 +13,14 @@ switched by the automation "Heating boiler control" through the Nest thermostat,
   too.
 - Heating is live in five rooms. Never deploy, restart HA, change options or edit Scheduler
   without asking first.
-- Git repository (branch `main`, local only, no remote). Commit only when the user asks.
-  Before changing anything that is deployed, keep a copy of the installed files.
+- Git repository, branch `main`, published at https://github.com/dankocrnkovic/TVRThermostat.
+  Commit and push only when the user asks. Before changing anything that is deployed, keep a copy
+  of the installed files.
 
 ## Layout
 
-The repository root *is* the integration. It is flat, with no `custom_components/` folder.
+The integration is `custom_components/tvr_thermostat/` (the HACS layout); paths below are
+relative to it unless they start at the repository root.
 
 | Path | What |
 |------|------|
@@ -28,16 +30,20 @@ The repository root *is* the integration. It is flat, with no `custom_components
 | `binary_sensor.py` | Diagnostic sensors `<name> paused by window` / `<name> paused by presence`, read from the thermostat's attributes. |
 | `config_flow.py` | UI config flow and options flow (one schema, `_schema`), and the YAML import step. |
 | `const.py` | Config keys, defaults and `CONFIG_KEYS` / `DURATION_KEYS`. |
+| `manifest.json` | Version, category `climate.thermostats_heating`, links. |
 | `translations/en.json`, `brand/` | UI texts and icons. |
-| `tests/`, `tools/`, `pyproject.toml`, `requirements_test.txt` | Test setup only; never deployed. |
-| `docs/grijanje-stana.html` | Source of the household reference page "Grijanje stana" (Croatian, artifact https://claude.ai/artifact/QwA91Tw2E4MeDCXSYqdj7D). Not deployed. Update it when behaviour or settings change, and describe only how things work now: no history and no before/after comparisons. |
+| Root: `tests/`, `tools/`, `pyproject.toml`, `ruff.toml`, `requirements_test.txt` | Test and lint setup; never deployed. |
+| Root: `hacs.json`, `.github/workflows/`, `LICENSE` | Publishing (see below). |
+| Root: `docs/grijanje-stana.html` | Source of the household reference page "Grijanje stana" (Croatian, artifact https://claude.ai/artifact/QwA91Tw2E4MeDCXSYqdj7D). Local only: gitignored, never pushed or deployed. Update it when behaviour or settings change, and describe only how things work now: no history and no before/after comparisons. |
 
 ## Deploy
 
 1. Bump `version` in `manifest.json`.
-2. Copy only `*.py`, `manifest.json`, `translations/` and `brand/` to
-   `\\192.168.3.10\config\custom_components\TVR_Thermostat`. Never copy `tests/`, `tools/`,
-   `.venv/`, `docs/` or `__pycache__/`. Check the copies with `cmp`.
+2. Copy the contents of `custom_components/tvr_thermostat/` (without `__pycache__/`) to
+   `\\192.168.3.10\config\custom_components\TVR_Thermostat`, the folder the live install still
+   uses. Check the copies with `cmp`. Switching the live install to HACS means HACS installs into
+   `custom_components/tvr_thermostat`, and the old `TVR_Thermostat` folder must be removed in the
+   same restart (two folders with one domain); ask the user first.
 3. In HA, run Developer tools → YAML → Check configuration, then Restart. After the restart,
    check that all five entries are loaded, that the version is right and that the system log has
    no `tvr_thermostat` errors.
@@ -60,12 +66,11 @@ tools\setup-dev.ps1
 - `tools/windows_stubs` (`fcntl`, `resource`) is put on the venv path with a `.pth` file.
 - `tests/conftest.py`:
   - Lets the event loop open its socket pair (`pytest_socket`).
-  - Exposes the flat repository as `custom_components.tvr_thermostat`, through a junction in a
-    `%TEMP%\tvr_thermostat_tests_<sha1>` shim folder.
+  - Puts the repository root on `sys.path`, so `custom_components.tvr_thermostat` imports.
   - On HA versions without `native_target_temperature`, maps the `native_*` climate API onto the
     old names. This mapping is for tests only; production code uses `native_*`.
-- There is no `tests/__init__.py`: the root `__init__.py` is the integration, and pytest must not
-  import it as a package. Tests import helpers with `from conftest import ...`.
+- There is no `tests/__init__.py`; tests import helpers with `from conftest import ...`.
+- Lint with `.venv\Scripts\ruff check .` (Home Assistant's import order, `ruff.toml`).
 - The autouse fixture `no_waits` patches `VALVE_CLOSE_DELAY`, `WINDOW_OPEN_DELAY` and
   `WINDOW_CLOSE_DELAY` to 0. Presence delays are real timers, advanced with `freezer` through
   `Home.wait()`.
@@ -73,6 +78,18 @@ tools\setup-dev.ps1
   `hvac_mode` when it arrives inside `set_temperature`. That is long-standing behaviour, not a
   test artefact.
 - The `person` fixture is a `Context` with a user id: a change made by a person.
+
+## Publishing
+
+- Installed through HACS: `hacs.json` (releases only, zip asset `tvr_thermostat.zip`, needs HA
+  2026.12). Same setup as `../AzureSpeech` and `../OpenAIAssistant`.
+- `.github/workflows/validate.yml` runs tests, Ruff (versions pinned in `requirements_test.txt`),
+  hassfest and the HACS action on pushes to `main`, pull requests and weekly. The HACS action also
+  checks the GitHub repository's description and topics.
+- `release.yml` runs on a `v*` tag, reuses validate.yml without the HACS job (`skip_hacs: true`),
+  requires the tag to equal `version` in `manifest.json`, and publishes `tvr_thermostat.zip` (the
+  integration folder's contents) as a GitHub release.
+- To release: bump `version`, commit, push, then tag `v<version>` and push the tag.
 
 ## Presence design (1.4.0)
 

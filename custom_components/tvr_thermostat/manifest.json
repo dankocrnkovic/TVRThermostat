@@ -1,0 +1,21 @@
+{
+  "domain": "tvr_thermostat",
+  "name": "TVR Thermostat",
+  "categories": [
+    "climate.thermostats_heating"
+  ],
+  "codeowners": [
+    "@dankocrnkovic"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "climate",
+    "sensor"
+  ],
+  "documentation": "https://github.com/dankocrnkovic/TVRThermostat",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/dankocrnkovic/TVRThermostat/issues",
+  "requirements": [],
+  "version": "1.4.0"
+}

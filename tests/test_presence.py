@@ -1,9 +1,6 @@
 """Presence: an away pause that follows presence changes and yields to a person's change."""
 from __future__ import annotations
 
-from homeassistant.core import Context, HomeAssistant, State
-from pytest_homeassistant_custom_component.common import mock_restore_cache
-
 from conftest import (
     PAUSED_PRESENCE,
     PAUSED_WINDOW,
@@ -14,6 +11,9 @@ from conftest import (
     Home,
     make_home,
 )
+from pytest_homeassistant_custom_component.common import mock_restore_cache
+
+from homeassistant.core import Context, HomeAssistant, State
 
 
 async def test_heats_while_somebody_present(home: Home) -> None:

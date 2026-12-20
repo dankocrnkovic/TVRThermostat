@@ -1,8 +1,6 @@
-# Test setup only. The integration itself is the repository root (deployed as is);
-# tests/conftest.py makes it importable as custom_components.tvr_thermostat.
+# Test setup only. The integration is custom_components/tvr_thermostat.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# No tests/__init__.py: the root holds the integration's __init__.py, which pytest must not import
 addopts = "-p no:cacheprovider"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

@@ -2,62 +2,33 @@
 from __future__ import annotations
 
 from datetime import timedelta
-import hashlib
-import os
 from pathlib import Path
 import sys
-import tempfile
 from typing import Any
 
+# The repository root holds custom_components/, as in a Home Assistant config folder
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-
-def _make_importable() -> None:
-    """Expose the repository root as custom_components.tvr_thermostat.
-
-    The integration lives at the root of this repository (it is copied to Home
-    Assistant as it is), so the tests get a custom_components folder outside the
-    repository whose tvr_thermostat entry links back to the root.
-    """
-    digest = hashlib.sha1(str(ROOT).encode()).hexdigest()[:8]
-    base = Path(tempfile.gettempdir()) / f"tvr_thermostat_tests_{digest}"
-    package = base / "custom_components"
-    package.mkdir(parents=True, exist_ok=True)
-    (package / "__init__.py").write_text('"""Custom integrations (test shim)."""\n')
-    link = package / "tvr_thermostat"
-    if os.path.lexists(link) and not link.exists():
-        os.rmdir(link)  # a dangling junction
-    if not os.path.lexists(link):
-        if sys.platform == "win32":
-            import _winapi
-
-            _winapi.CreateJunction(str(ROOT), str(link))
-        else:
-            link.symlink_to(ROOT, target_is_directory=True)
-    sys.path.insert(0, str(base))
-
-
-_make_importable()
-
-import pytest  # noqa: E402
-
-from homeassistant.components.climate import (  # noqa: E402
-    ClimateEntity,
-    ClimateEntityFeature,
-    HVACMode,
-)
-from homeassistant.const import UnitOfTemperature  # noqa: E402
-from homeassistant.core import Context, HomeAssistant  # noqa: E402
-from homeassistant.setup import async_setup_component  # noqa: E402
-from homeassistant.util import dt as dt_util  # noqa: E402
-from pytest_homeassistant_custom_component.common import (  # noqa: E402
+import pytest
+from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
     setup_test_component_platform,
 )
 
-from custom_components.tvr_thermostat import climate as tvr_climate  # noqa: E402
-from custom_components.tvr_thermostat.const import DOMAIN  # noqa: E402
+from custom_components.tvr_thermostat import climate as tvr_climate
+from custom_components.tvr_thermostat.const import DOMAIN
+from homeassistant.components.climate import (
+    ClimateEntity,
+    ClimateEntityFeature,
+    HVACMode,
+)
+from homeassistant.const import UnitOfTemperature
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
 if not hasattr(ClimateEntity, "native_target_temperature"):
     # The newest test harness still runs a Home Assistant from before climate entities

@@ -12,18 +12,15 @@ import voluptuous as vol
 from homeassistant.components.climate import (
     ATTR_PRESET_MODE,
     PLATFORM_SCHEMA,
-    PRESET_ACTIVITY,
     PRESET_AWAY,
     PRESET_BOOST,
-    PRESET_COMFORT,
-    PRESET_HOME,
     PRESET_NONE,
-    PRESET_SLEEP,
     ClimateEntity,
     ClimateEntityFeature,
     HVACAction,
     HVACMode,
 )
+from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import (
     ATTR_TEMPERATURE,
     CONF_NAME,
@@ -42,18 +39,16 @@ from homeassistant.core import (
     CALLBACK_TYPE,
     Context,
     CoreState,
+    Event,
     HomeAssistant,
     State,
     callback,
-    Event
 )
-from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import (
     EventStateChangedData,
@@ -65,37 +60,36 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 from homeassistant.util import dt as dt_util
 
-
 _LOGGER = logging.getLogger(__name__)
 
 from .const import (
-    DOMAIN,
-    DEFAULT_TOLERANCE,
-    DEFAULT_NAME,
-    DEFAULT_HEATING_DEMAND,
+    CONF_AC_MODE,
+    CONF_AWAY_DELAY,
+    CONF_BOOST,
+    CONF_COLD_TOLERANCE,
     CONF_HEATER,
     CONF_HEATER_SECONDARY,
-    CONF_SENSOR,
-    CONF_MIN_TEMP,
-    CONF_MAX_TEMP,
-    CONF_TARGET_TEMP,
-    CONF_AC_MODE,
-    CONF_MIN_DUR,
-    CONF_COLD_TOLERANCE,
+    CONF_HEATING_DEMAND,
+    CONF_HOME_DELAY,
     CONF_HOT_TOLERANCE,
-    CONF_KEEP_ALIVE,
     CONF_INITIAL_HVAC_MODE,
+    CONF_KEEP_ALIVE,
+    CONF_MAX_TEMP,
+    CONF_MIN_DUR,
+    CONF_MIN_TEMP,
     CONF_PRECISION,
+    CONF_PRESENCE,
+    CONF_PRESETS,
+    CONF_SENSOR,
+    CONF_TARGET_TEMP,
     CONF_TEMP_STEP,
     CONF_WINDOWS,
-    CONF_HEATING_DEMAND,
-    CONF_BOOST,
-    CONF_PRESENCE,
-    CONF_AWAY_DELAY,
-    CONF_HOME_DELAY,
-    CONF_PRESETS,
     DEFAULT_AWAY_DELAY,
+    DEFAULT_HEATING_DEMAND,
     DEFAULT_HOME_DELAY,
+    DEFAULT_NAME,
+    DEFAULT_TOLERANCE,
+    DOMAIN,
     SIGNAL_BOOST,
 )
 
@@ -840,24 +834,15 @@ class TVRThermostat(ClimateEntity, RestoreEntity):
 
     @property
     def _is_device_active(self) -> bool | None:
-        # If the heater entity is missing, return None to indicate unknown
-        state1 = self.hass.states.get(self.heater_entity_id)
-        if not state1:
+        # If a valve entity is missing, return None to indicate unknown
+        if not self.hass.states.get(self.heater_entity_id):
             return None
-
-        # Get hvac_action values in a safe, lowercase form
-        act1 = str(state1.attributes.get("hvac_action", "")).lower()
-
-        act2 = ""
-        if self.heater_secondary_entity_id:
-            state2 = self.hass.states.get(self.heater_secondary_entity_id)
-            if not state2:
-                return None
-            act2 = str(state2.attributes.get("hvac_action", "")).lower()
-
-        # Consider the device active if either hvac_action indicates operation
-        # or internal state flag `_state` was set by this entity
-        return self._state #or any(a in ("heating", "cooling", "on") for a in (act1, act2))
+        if self.heater_secondary_entity_id and not self.hass.states.get(
+            self.heater_secondary_entity_id
+        ):
+            return None
+        # What this thermostat decided counts, not the valves' own hvac_action
+        return self._state
 
     async def _async_heater_turn_on(self) -> None:
         """Turn heater toggleable device on."""

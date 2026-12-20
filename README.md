@@ -15,10 +15,61 @@ running boiler. It also has:
 
 Each thermostat is a config entry, set up and changed in the UI.
 
+> This is an independent, community-made integration. It is not affiliated with or supported by
+> the Home Assistant project.
+
+## Quick install
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dankocrnkovic&repository=TVRThermostat&category=integration)
+
+1. Select the button above to open this repository in HACS on your Home Assistant, or add
+   `https://github.com/dankocrnkovic/TVRThermostat` as a custom repository of type
+   **Integration** in HACS.
+2. Select **Download**, then restart Home Assistant.
+3. Add one thermostat per room:
+
+   [![Open your Home Assistant instance and start setting up TVR Thermostat.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tvr_thermostat)
+
+You need a heating demand sensor that tells when the boiler runs (see
+[Requirements](#requirements)). [Installation](#installation) has the details and the manual way.
+
+## Requirements
+
+- Home Assistant 2026.12 or later.
+- For each room: a radiator valve exposed as a `climate` entity with `heat` and `off` modes (for
+  example a Zigbee TRV), and a room temperature sensor.
+- A **heating demand** binary sensor that is on while the boiler runs. The thermostats use it to
+  decide when a valve may be closed (see [Closing against the boiler](#how-it-works)). The
+  integration does not switch the boiler itself; an automation does that from the same sensor.
+
+A template sensor that is on while any TVR thermostat is heating is enough:
+
+```yaml
+template:
+  - binary_sensor:
+      - name: Heating demand
+        unique_id: heating_demand
+        state: >
+          {{ integration_entities('tvr_thermostat')
+             | select('match', 'climate\.')
+             | select('is_state_attr', 'hvac_action', 'heating')
+             | list | count > 0 }}
+```
+
+Then let an automation switch the boiler (a relay, or a boiler thermostat set high or off)
+when `binary_sensor.heating_demand` turns on and off. `binary_sensor.heating_demand` is the
+default for the **Heating demand sensor** field.
+
 ## Installation
 
-1. Copy `*.py`, `manifest.json`, `translations/` and `brand/` into
-   `config/custom_components/TVR_Thermostat/`. Do not copy `tests/`, `tools/`, `docs/` or `.venv/`.
+**With HACS** (recommended): see [Quick install](#quick-install). HACS installs the latest
+release and offers updates.
+
+**Manually:**
+
+1. Download `tvr_thermostat.zip` from the latest
+   [release](https://github.com/dankocrnkovic/TVRThermostat/releases) and unpack it into
+   `config/custom_components/tvr_thermostat/`, or copy that folder from this repository.
 2. Restart Home Assistant.
 3. Settings → Devices & services → Add integration → **TVR Thermostat**. Add one entry per room.
 
@@ -141,10 +192,17 @@ tools\setup-dev.ps1
 .venv\Scripts\python -m pytest
 ```
 
-- The setup creates `.venv` (Python 3.14) with `pytest-homeassistant-custom-component`.
+- The setup creates `.venv` (Python 3.14) with `pytest-homeassistant-custom-component` and Ruff
+  (`.venv\Scripts\ruff check .`).
 - On Windows it adds small stand-ins for the Linux-only modules `fcntl` and `resource`.
-- The repository root is the integration itself. `tests/conftest.py` exposes it as
-  `custom_components.tvr_thermostat` through a junction in a temporary folder. It also bridges the
-  test harness's older Home Assistant version.
+- `tests/conftest.py` bridges the test harness's older Home Assistant version (climate
+  `native_*` temperatures).
 - The tests make no network calls. They cover the presence pause and remote start
-  (`tests/test_presence.py`) and the new config fields (`tests/test_config_flow.py`).
+  (`tests/test_presence.py`) and the config fields (`tests/test_config_flow.py`).
+- GitHub Actions run the tests, Ruff, hassfest and the HACS checks on every push to `main`. A
+  `v*` tag that matches the `version` in `manifest.json` publishes `tvr_thermostat.zip` as a
+  release.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

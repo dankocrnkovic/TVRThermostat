@@ -20,7 +20,10 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
+from homeassistant.helpers.event import (
+    EventStateChangedData,
+    async_track_state_change_event,
+)
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import BOOST_OFFSET, CONF_BOOST, DOMAIN, SIGNAL_BOOST
@@ -138,7 +141,7 @@ class TVRBoostSwitch(SwitchEntity, RestoreEntity):
             await self.hass.services.async_call(
                 "climate", service, {"entity_id": self._boost_entity_id, **data}, blocking=True
             )
-        except Exception as ex:  # noqa: BLE001 - an optional setting must not stop the boost
+        except Exception as ex:
             if required:
                 raise
             _LOGGER.warning("%s: %s on %s failed: %s", self.name, service, self._boost_entity_id, ex)

@@ -1,14 +1,13 @@
 """Config and options flow: the presence fields."""
 from __future__ import annotations
 
-from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from conftest import CONFIG
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.tvr_thermostat.const import DOMAIN
-
-from conftest import CONFIG
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
 
 
 def _fields(result) -> set[str]:
