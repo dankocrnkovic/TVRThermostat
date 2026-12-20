@@ -38,15 +38,17 @@ relative to it unless they start at the repository root.
 
 ## Deploy
 
-1. Bump `version` in `manifest.json`.
-2. Copy the contents of `custom_components/tvr_thermostat/` (without `__pycache__/`) to
-   `\\192.168.3.10\config\custom_components\TVR_Thermostat`, the folder the live install still
-   uses. Check the copies with `cmp`. Switching the live install to HACS means HACS installs into
-   `custom_components/tvr_thermostat`, and the old `TVR_Thermostat` folder must be removed in the
-   same restart (two folders with one domain); ask the user first.
-3. In HA, run Developer tools → YAML → Check configuration, then Restart. After the restart,
-   check that all five entries are loaded, that the version is right and that the system log has
-   no `tvr_thermostat` errors.
+The live install comes from HACS (since 2026-12-20, release v1.4.0) into
+`\\192.168.3.10\config\custom_components\tvr_thermostat`. Don't copy files there by hand.
+
+1. Release a new version (see Publishing): bump `version`, commit, push, push the `v<version>` tag.
+2. The user updates it in HACS and restarts HA.
+3. After the restart, check that all five entries are loaded, that the version is right and that
+   the system log has no `tvr_thermostat` errors.
+
+The share is reached from Windows over SMB, which ignores case. Never touch a `TVR_Thermostat`
+path there by script: it can resolve to the live `tvr_thermostat` folder (a recursive `diff` of
+the two names compared one folder with itself).
 
 HA 2026.12.2 runs as a VM on the Synology. The `homeassistant` MCP server is often unreachable.
 When it is, use the built-in browser at `http://192.168.3.10:8123`, signed in as the user.
