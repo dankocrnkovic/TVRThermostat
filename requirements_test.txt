@@ -1,2 +1,4 @@
 pytest-homeassistant-custom-component==0.13.375
 ruff==0.17.8
+# Not pinned by the harness, which patches habluetooth.util.recover_adapter; 10 removed it
+habluetooth==9.0.0
