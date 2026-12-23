@@ -192,6 +192,19 @@ async def test_window_pause_sensor(home: Home) -> None:
     assert hass.states.get(PAUSED_WINDOW).state == "off"
 
 
+async def test_starts_with_the_window_open(hass: HomeAssistant, freezer, person) -> None:
+    home = await make_home(hass, freezer, person, windows="on")
+    assert home.state.attributes["window_open"] is True
+    await home.heat(21)
+    assert hass.states.get(PAUSED_WINDOW).state == "on"
+    assert home.valve == "off"
+    assert home.action == "idle"
+    home.set(WINDOWS, "off")
+    await home.settle()
+    assert home.state.attributes["window_open"] is False
+    assert home.valve == "heat"
+
+
 async def test_no_presence_sensor_no_pause(hass: HomeAssistant, freezer, person) -> None:
     home = await make_home(hass, freezer, person, presence_sensor=None)
     await home.heat(21)

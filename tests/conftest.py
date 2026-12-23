@@ -191,6 +191,7 @@ async def make_home(
     *,
     room: float = 19.0,
     presence: str = "on",
+    windows: str = "off",
     **overrides: Any,
 ) -> Home:
     setup_test_component_platform(hass, "climate", [FakeValve()])
@@ -198,7 +199,7 @@ async def make_home(
     await hass.async_block_till_done()
 
     hass.states.async_set(ROOM, str(room))
-    hass.states.async_set(WINDOWS, "off")
+    hass.states.async_set(WINDOWS, windows)
     hass.states.async_set(PRESENCE, presence)
     hass.states.async_set(DEMAND, "on")
 

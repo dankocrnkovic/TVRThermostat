@@ -460,6 +460,11 @@ class TVRThermostat(ClimateEntity, RestoreEntity):
             self.context = Context()
             if self._presence_entity_id:
                 self._async_init_presence()
+            if self.windows_entity_id != '':
+                # Already open: pause now, there may be no change to wait for
+                windows_state = self.hass.states.get(self.windows_entity_id)
+                if windows_state is not None and windows_state.state == STATE_ON:
+                    self._async_update_windows(windows_state)
             self._started = True
             if sensor_state and sensor_state.state not in (
                 STATE_UNAVAILABLE,

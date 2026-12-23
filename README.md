@@ -148,6 +148,8 @@ For each entry, one device carries these entities:
 **Window.**
 - A window open for 2 minutes pauses heating: the valves close.
 - Once it has been closed for 5 seconds, heating continues.
+- A window that is already open when Home Assistant starts, or when the options are changed, pauses
+  heating at once.
 
 **Presence.**
 - Presence acts only when it changes. When it turns off and stays off for `away_delay`, the room
