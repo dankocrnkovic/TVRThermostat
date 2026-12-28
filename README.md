@@ -1,5 +1,7 @@
 # TVR Thermostat
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dankocrnkovic)
+
 A Home Assistant integration for room thermostats that drive thermostatic radiator valves
 (TRVs) as plain on/off valves.
 
